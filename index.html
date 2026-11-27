@@ -1,0 +1,1728 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Takip" />
+  <meta name="application-name" content="Takip" />
+  <meta name="theme-color" content="#ffffff" id="meta-theme-color" />
+  <title>Takip</title>
+
+  <!-- Dinamik Favicon, Apple Touch Icon ve Web App Manifest Bağlantıları -->
+  <link rel="icon" id="dynamic-favicon" type="image/png" />
+  <link rel="apple-touch-icon" id="dynamic-apple-icon" />
+  <link rel="manifest" id="dynamic-manifest" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* Saf Monokrom (Siyah-Beyaz) Tema Değişkenleri */
+    :root {
+      --bg-primary: #ffffff;
+      --bg-secondary: #f5f5f5;
+      --bg-elevated: #ffffff;
+      --text-primary: #000000;
+      --text-secondary: #525252;
+      --border-color: #000000;
+      --border-subtle: #d4d4d4;
+      --accent-bg: #000000;
+      --accent-text: #ffffff;
+      --pattern-stripe: repeating-linear-gradient(
+        45deg,
+        #000000,
+        #000000 4px,
+        #ffffff 4px,
+        #ffffff 8px
+      );
+    }
+
+    html.dark {
+      --bg-primary: #000000;
+      --bg-secondary: #121212;
+      --bg-elevated: #0a0a0a;
+      --text-primary: #ffffff;
+      --text-secondary: #a3a3a3;
+      --border-color: #ffffff;
+      --border-subtle: #333333;
+      --accent-bg: #ffffff;
+      --accent-text: #000000;
+      --pattern-stripe: repeating-linear-gradient(
+        45deg,
+        #ffffff,
+        #ffffff 4px,
+        #000000 4px,
+        #000000 8px
+      );
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      margin: 0;
+      padding: 0;
+      transition: background-color 0.2s ease, color 0.2s ease;
+      min-height: 100dvh;
+      overflow-x: hidden;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .mono-card {
+      background-color: var(--bg-primary);
+      border: 1.5px solid var(--border-color);
+    }
+
+    .mono-card-subtle {
+      background-color: var(--bg-secondary);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .mono-btn {
+      border: 1.5px solid var(--border-color);
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      transition: transform 0.1s ease, background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .mono-btn:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .mono-btn-primary {
+      background-color: var(--accent-bg);
+      color: var(--accent-text);
+      border: 1.5px solid var(--border-color);
+    }
+
+    .mono-btn:disabled,
+    .mono-btn-primary:disabled {
+      opacity: 0.28;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .mono-input {
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      border: 1.5px solid var(--border-color);
+      outline: none;
+    }
+
+    .mono-input:focus {
+      box-shadow: 0 0 0 2px var(--border-color);
+    }
+
+    /* Özel Kaydırma Çubuğu */
+    ::-webkit-scrollbar {
+      width: 4px;
+      height: 4px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--bg-primary);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--border-color);
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-black selection:text-white dark:selection:bg-white dark:selection:text-black">
+
+  <!-- Ana Uygulama Kapsayıcısı -->
+  <div class="max-w-lg mx-auto min-h-screen flex flex-col px-4 pt-4 pb-8">
+
+    <!-- Üst Başlık (Header) -->
+    <header class="flex items-center justify-between pb-4 border-b-[1.5px]" style="border-color: var(--border-color);">
+      <div class="flex items-center gap-2.5">
+        <!-- Minimalist Saat İkonu (SVG) -->
+        <div class="w-8 h-8 rounded-full border-[2px] flex items-center justify-center" style="border-color: var(--border-color);">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"></circle>
+            <polyline points="12 7 12 12 15.5 14"></polyline>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-xl font-extrabold tracking-tight leading-none">Takip</h1>
+          <p class="text-[11px] mt-0.5 opacity-70 font-medium" id="effective-date-badge">Gün: Yükleniyor...</p>
+        </div>
+      </div>
+
+      <!-- Sağ Kontroller: Gün Dönümü Ayarı, Ses & Tema Değiştirici -->
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <!-- Ayarlanabilir Gün Dönümü Saati Butonu -->
+        <button id="btn-open-rollover-modal" type="button" title="Gün Dönümü Saatini Değiştir" class="mono-btn px-2.5 py-2 rounded-xl text-[11px] font-bold tabular-nums flex items-center gap-1" aria-label="Gün Dönümü Saati">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+          <span id="header-rollover-label">03:00</span>
+        </button>
+
+        <!-- iPhone Tuş Sesi Aç/Kapat -->
+        <button id="btn-toggle-sound" type="button" title="Sesi Aç/Kapat" class="mono-btn p-2 rounded-xl flex items-center justify-center" aria-label="Sesi Aç veya Kapat">
+          <svg id="icon-sound-on" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg id="icon-sound-off" class="hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </button>
+
+        <!-- Açık / Koyu (OLED Siyah) Mod -->
+        <button id="btn-toggle-theme" type="button" title="Tema Değiştir" class="mono-btn p-2 rounded-xl flex items-center justify-center" aria-label="Tema Değiştir">
+          <!-- Güneş (Koyu moddayken görünür) -->
+          <svg id="icon-sun" class="hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+          <!-- Ay (Açık moddayken görünür) -->
+          <svg id="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Sekme Geçiş Çubuğu (Zamanlayıcı / Analiz & Geçmiş) -->
+    <nav class="grid grid-cols-2 gap-2 my-4 p-1 rounded-2xl border-[1.5px]" style="border-color: var(--border-color); background-color: var(--bg-secondary);">
+      <button id="tab-timer" type="button" class="py-2.5 px-3 rounded-xl text-sm font-bold transition-all mono-btn-primary">
+        Zamanlayıcı
+      </button>
+      <button id="tab-analytics" type="button" class="py-2.5 px-3 rounded-xl text-sm font-bold transition-all opacity-75 hover:opacity-100">
+        Analiz & Geçmiş
+      </button>
+    </nav>
+
+    <!-- ==================== 1. SEKME: ZAMANLAYICI ==================== -->
+    <main id="view-timer" class="flex-1 flex flex-col justify-between gap-5">
+
+      <!-- Üst Özet Şeridi: Bugünün Toplamı & Seri -->
+      <div class="grid grid-cols-2 gap-3">
+        <div class="mono-card-subtle rounded-2xl p-3.5">
+          <div class="text-[11px] uppercase tracking-wider font-semibold opacity-65">Bugün Toplam</div>
+          <div id="today-total-summary" class="text-xl font-bold tabular-nums mt-0.5">00s 00d</div>
+          <div id="today-rollover-hint" class="text-[10px] opacity-60 mt-0.5">03:00'a kadar bugüne sayılır</div>
+        </div>
+        <div class="mono-card-subtle rounded-2xl p-3.5 flex items-center justify-between">
+          <div>
+            <div class="text-[11px] uppercase tracking-wider font-semibold opacity-65">Aktif Seri</div>
+            <div id="streak-summary-timer" class="text-xl font-bold tabular-nums mt-0.5">0 Gün</div>
+            <div class="text-[10px] opacity-60 mt-0.5">Zinciri kırma</div>
+          </div>
+          <div class="w-9 h-9 rounded-full border-[1.5px] flex items-center justify-center font-bold text-sm" style="border-color: var(--border-color);">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Merkez Kronometre Kartı -->
+      <section class="mono-card rounded-3xl p-6 flex flex-col items-center justify-center text-center relative">
+        <!-- Durum Etiketi -->
+        <div id="timer-status-badge" class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold border mb-4" style="border-color: var(--border-color);">
+          <span id="status-dot" class="w-2 h-2 rounded-full bg-current opacity-40"></span>
+          <span id="status-text">HAZIR</span>
+        </div>
+
+        <!-- Büyük Dijital Sayaç -->
+        <div id="timer-display" class="tabular-nums text-5xl sm:text-6xl font-bold tracking-tight my-2 select-none">
+          00:00:00
+        </div>
+
+        <!-- Seçili Kategori Bilgisi -->
+        <p id="active-category-label" class="text-sm font-medium opacity-75 mt-2">
+          Başlamak için aşağıdan bir alan seçin
+        </p>
+
+        <!-- Kilit Uyarısı (Oturum aktifken görünür) -->
+        <div id="lock-notice" class="hidden mt-4 px-3 py-1.5 rounded-xl text-xs font-medium border border-dashed flex items-center gap-1.5" style="border-color: var(--border-color);">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+          <span>Oturum bitirilmeden alan değiştirilemez</span>
+        </div>
+      </section>
+
+      <!-- Kategori Seçim Alanı -->
+      <section>
+        <div class="flex items-center justify-between mb-2.5">
+          <h2 class="text-xs font-bold uppercase tracking-wider opacity-75">Çalışma Alanı</h2>
+          <button id="btn-open-add-category" type="button" class="text-xs font-bold underline underline-offset-4 hover:opacity-70">
+            + Alan Ekle / Düzenle
+          </button>
+        </div>
+
+        <div id="category-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+          <!-- Kategoriler JS ile buraya render edilir -->
+        </div>
+      </section>
+
+      <!-- Ana Kontrol Butonları (Başlat / Durdur / Bitir) -->
+      <section class="grid grid-cols-2 gap-3 pt-1">
+        <!-- Başlat / Durdur / Devam Et Butonu -->
+        <button id="btn-start-pause" type="button" class="mono-btn-primary py-4 px-4 rounded-2xl font-bold text-base flex items-center justify-center gap-2 shadow-sm">
+          <svg id="icon-play" width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+            <polygon points="5 3 19 12 5 21 5 3"></polygon>
+          </svg>
+          <svg id="icon-pause" class="hidden" width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+            <rect x="6" y="4" width="4" height="16"></rect>
+            <rect x="14" y="4" width="4" height="16"></rect>
+          </svg>
+          <span id="text-start-pause">Başlat</span>
+        </button>
+
+        <!-- Bitir Butonu -->
+        <button id="btn-finish" type="button" disabled class="mono-btn py-4 px-4 rounded-2xl font-bold text-base flex items-center justify-center gap-2">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+            <rect x="5" y="5" width="14" height="14" rx="2"></rect>
+          </svg>
+          <span>Bitir</span>
+        </button>
+      </section>
+    </main>
+
+    <!-- ==================== 2. SEKME: ANALİZ & GEÇMİŞ ==================== -->
+    <main id="view-analytics" class="hidden flex-1 flex flex-col gap-5">
+
+      <!-- Zaman Aralığı Seçici -->
+      <section class="flex flex-col gap-2.5">
+        <div class="grid grid-cols-4 gap-1.5">
+          <button type="button" data-filter="today" class="filter-btn mono-btn-primary py-2 px-2 rounded-xl text-xs font-bold">Bugün</button>
+          <button type="button" data-filter="week" class="filter-btn mono-btn py-2 px-2 rounded-xl text-xs font-bold">Hafta</button>
+          <button type="button" data-filter="month" class="filter-btn mono-btn py-2 px-2 rounded-xl text-xs font-bold">Ay</button>
+          <button type="button" data-filter="all" class="filter-btn mono-btn py-2 px-2 rounded-xl text-xs font-bold">Tümü</button>
+        </div>
+
+        <!-- Geçmiş Haftalara / Aylara / Günlere Gezinme Çubuğu -->
+        <div id="period-navigator" class="mono-card-subtle rounded-2xl px-3 py-2 flex items-center justify-between">
+          <button id="btn-prev-period" type="button" class="mono-btn w-8 h-8 rounded-xl flex items-center justify-center font-bold" aria-label="Önceki Dönem">
+            &larr;
+          </button>
+          <div class="text-center">
+            <div id="period-label" class="text-xs font-bold">Bugün</div>
+            <div id="period-sublabel" class="text-[10px] opacity-65">03:00 gün dönümü aktif</div>
+          </div>
+          <button id="btn-next-period" type="button" class="mono-btn w-8 h-8 rounded-xl flex items-center justify-center font-bold" aria-label="Sonraki Dönem">
+            &rarr;
+          </button>
+        </div>
+      </section>
+
+      <!-- Özet Metrik Kartları -->
+      <section class="grid grid-cols-3 gap-2.5">
+        <div class="mono-card rounded-2xl p-3">
+          <div class="text-[10px] uppercase font-bold opacity-65">Toplam Süre</div>
+          <div id="stat-total-time" class="text-base sm:text-lg font-extrabold tabular-nums mt-1">0s 0d</div>
+        </div>
+        <div class="mono-card rounded-2xl p-3">
+          <div class="text-[10px] uppercase font-bold opacity-65">Oturum</div>
+          <div id="stat-session-count" class="text-base sm:text-lg font-extrabold tabular-nums mt-1">0</div>
+        </div>
+        <div class="mono-card rounded-2xl p-3">
+          <div class="text-[10px] uppercase font-bold opacity-65">Aktif Seri</div>
+          <div id="stat-streak" class="text-base sm:text-lg font-extrabold tabular-nums mt-1">0 Gün</div>
+        </div>
+      </section>
+
+      <!-- Günlük Hedef İlerleme Çubuğu -->
+      <section class="mono-card-subtle rounded-2xl p-4">
+        <div class="flex items-center justify-between mb-2">
+          <div>
+            <h3 class="text-xs font-bold uppercase tracking-wider">Günlük Hedef Takibi</h3>
+            <p id="goal-subtitle" class="text-[11px] opacity-70">Hedef: 4 saat 00 dakika</p>
+          </div>
+          <button id="btn-edit-goal" type="button" class="mono-btn px-2.5 py-1 rounded-lg text-[11px] font-bold">
+            Hedef Ayarla
+          </button>
+        </div>
+        <div class="w-full h-3.5 rounded-full border overflow-hidden p-0.5" style="border-color: var(--border-color); background-color: var(--bg-primary);">
+          <div id="goal-progress-bar" class="h-full rounded-full transition-all duration-300" style="width: 0%; background-color: var(--accent-bg);"></div>
+        </div>
+        <div class="flex justify-between text-[11px] font-semibold mt-1.5 tabular-nums">
+          <span id="goal-current-text">Bugün: 0s 0d</span>
+          <span id="goal-percent-text">%0</span>
+        </div>
+      </section>
+
+      <!-- Kategori Bazlı Dağılım Grafiği -->
+      <section class="mono-card rounded-2xl p-4">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-xs font-bold uppercase tracking-wider">Alanlara Göre Dağılım</h3>
+          <span class="text-[11px] opacity-65">Süre & Yüzde</span>
+        </div>
+        <div id="category-breakdown-list" class="flex flex-col gap-3.5">
+          <!-- Grafik çubukları JS ile oluşturulur -->
+        </div>
+      </section>
+
+      <!-- Geçmiş Oturum Kayıtları & Manuel Ekleme -->
+      <section class="flex flex-col gap-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-xs font-bold uppercase tracking-wider">Çalışma Kayıtları</h3>
+          <button id="btn-open-manual-modal" type="button" class="mono-btn-primary px-3 py-1.5 rounded-xl text-xs font-bold">
+            + Manuel Kayıt Ekle
+          </button>
+        </div>
+
+        <div id="session-history-list" class="flex flex-col gap-2.5">
+          <!-- Kayıtlar JS ile listelenir -->
+        </div>
+      </section>
+    </main>
+
+  </div>
+
+  <!-- ==================== MODALLAR ==================== -->
+
+  <!-- 1. Oturum Bitirme ve Not Ekleme Modalı -->
+  <div id="modal-finish" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="mono-card w-full max-w-md rounded-3xl p-6 shadow-2xl">
+      <h3 class="text-lg font-extrabold">Oturumu Tamamla</h3>
+      <p id="finish-modal-rollover-desc" class="text-xs opacity-70 mt-1">Çalışma kaydınız 03:00 gün dönümü kuralına göre kaydedilecek.</p>
+
+      <div class="mono-card-subtle rounded-2xl p-4 my-4 flex items-center justify-between">
+        <div>
+          <div class="text-[11px] font-bold uppercase opacity-65">Alan</div>
+          <div id="finish-modal-category" class="text-base font-extrabold mt-0.5">-</div>
+        </div>
+        <div class="text-right">
+          <div class="text-[11px] font-bold uppercase opacity-65">Geçen Süre</div>
+          <div id="finish-modal-duration" class="text-xl font-extrabold tabular-nums mt-0.5">00:00:00</div>
+        </div>
+      </div>
+
+      <div class="mb-4">
+        <label for="finish-note-input" class="block text-xs font-bold mb-1.5">Kısa Not (İsteğe Bağlı)</label>
+        <input id="finish-note-input" type="text" placeholder="Örn: Ceza Muhakemesi tekrarı, Akor geçişleri..." class="mono-input w-full rounded-xl px-3.5 py-2.5 text-sm" />
+      </div>
+
+      <div class="flex flex-col gap-2">
+        <button id="btn-confirm-save-session" type="button" class="mono-btn-primary w-full py-3 rounded-xl font-bold text-sm">
+          Kaydet ve Bitir
+        </button>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="btn-cancel-finish" type="button" class="mono-btn py-2.5 rounded-xl font-bold text-xs">
+            Geri Dön (Devam Et)
+          </button>
+          <button id="btn-discard-session" type="button" class="mono-btn py-2.5 rounded-xl font-bold text-xs opacity-75 hover:opacity-100">
+            Kaydetmeden Sil
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Manuel Kayıt Ekleme / Düzenleme Modalı -->
+  <div id="modal-manual" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="mono-card w-full max-w-md rounded-3xl p-6 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="manual-modal-title" class="text-lg font-extrabold">Manuel Kayıt Ekle</h3>
+        <button id="btn-close-manual-modal" type="button" class="mono-btn w-8 h-8 rounded-full font-bold text-sm">&times;</button>
+      </div>
+
+      <input type="hidden" id="manual-edit-id" value="" />
+
+      <div class="flex flex-col gap-3.5">
+        <div>
+          <label for="manual-category" class="block text-xs font-bold mb-1">Çalışma Alanı</label>
+          <select id="manual-category" class="mono-input w-full rounded-xl px-3 py-2.5 text-sm font-semibold"></select>
+        </div>
+
+        <div>
+          <label for="manual-date" class="block text-xs font-bold mb-1">Çalışma Günü (Etkin Tarih)</label>
+          <input id="manual-date" type="date" class="mono-input w-full rounded-xl px-3 py-2.5 text-sm font-semibold" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="manual-hours" class="block text-xs font-bold mb-1">Saat</label>
+            <input id="manual-hours" type="number" min="0" max="23" value="1" class="mono-input w-full rounded-xl px-3 py-2.5 text-sm font-bold tabular-nums" />
+          </div>
+          <div>
+            <label for="manual-minutes" class="block text-xs font-bold mb-1">Dakika</label>
+            <input id="manual-minutes" type="number" min="0" max="59" value="0" class="mono-input w-full rounded-xl px-3 py-2.5 text-sm font-bold tabular-nums" />
+          </div>
+        </div>
+
+        <div>
+          <label for="manual-note" class="block text-xs font-bold mb-1">Not (İsteğe Bağlı)</label>
+          <input id="manual-note" type="text" placeholder="Çalışma detayı..." class="mono-input w-full rounded-xl px-3 py-2.5 text-sm" />
+        </div>
+
+        <button id="btn-save-manual" type="button" class="mono-btn-primary w-full py-3 rounded-xl font-bold text-sm mt-2">
+          Kaydet
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. Yeni Kategori Ekleme / Yönetme Modalı -->
+  <div id="modal-category" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="mono-card w-full max-w-md rounded-3xl p-6 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-extrabold">Çalışma Alanları</h3>
+        <button id="btn-close-category-modal" type="button" class="mono-btn w-8 h-8 rounded-full font-bold text-sm">&times;</button>
+      </div>
+
+      <div class="flex gap-2 mb-4">
+        <input id="new-category-input" type="text" maxlength="20" placeholder="Yeni alan adı (Örn: Beste)" class="mono-input flex-1 rounded-xl px-3.5 py-2.5 text-sm" />
+        <button id="btn-add-category" type="button" class="mono-btn-primary px-4 py-2.5 rounded-xl text-sm font-bold">
+          Ekle
+        </button>
+      </div>
+
+      <div class="text-xs font-bold uppercase opacity-65 mb-2">Mevcut Alanlar</div>
+      <div id="manage-categories-list" class="flex flex-col gap-2 max-h-60 overflow-y-auto pr-1">
+        <!-- Yönetilebilir kategori listesi -->
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. Günlük Hedef Belirleme Modalı -->
+  <div id="modal-goal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="mono-card w-full max-w-sm rounded-3xl p-6 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-extrabold">Günlük Çalışma Hedefi</h3>
+        <button id="btn-close-goal-modal" type="button" class="mono-btn w-8 h-8 rounded-full font-bold text-sm">&times;</button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3 mb-4">
+        <div>
+          <label for="goal-hours-input" class="block text-xs font-bold mb-1">Hedef Saat</label>
+          <input id="goal-hours-input" type="number" min="0" max="20" value="4" class="mono-input w-full rounded-xl px-3 py-2.5 text-sm font-bold tabular-nums" />
+        </div>
+        <div>
+          <label for="goal-minutes-input" class="block text-xs font-bold mb-1">Hedef Dakika</label>
+          <input id="goal-minutes-input" type="number" min="0" max="59" value="0" class="mono-input w-full rounded-xl px-3 py-2.5 text-sm font-bold tabular-nums" />
+        </div>
+      </div>
+
+      <button id="btn-save-goal" type="button" class="mono-btn-primary w-full py-3 rounded-xl font-bold text-sm">
+        Hedefi Güncelle
+      </button>
+    </div>
+  </div>
+
+  <!-- 5. Gün Dönümü Saati Ayarlama Modalı -->
+  <div id="modal-rollover" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="mono-card w-full max-w-sm rounded-3xl p-6 shadow-2xl">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-lg font-extrabold">Gün Dönümü Saati</h3>
+        <button id="btn-close-rollover-modal" type="button" class="mono-btn w-8 h-8 rounded-full font-bold text-sm">&times;</button>
+      </div>
+      <p class="text-xs opacity-75 mb-4 leading-relaxed">
+        Gece yarısından sonra belirlediğiniz bu saate kadar yapılan çalışmalar bir önceki güne dahil edilir.
+      </p>
+
+      <div id="rollover-options-grid" class="grid grid-cols-4 gap-2 mb-4">
+        <!-- 00:00 - 06:00 seçenekleri JS ile doldurulur -->
+      </div>
+
+      <button id="btn-save-rollover" type="button" class="mono-btn-primary w-full py-3 rounded-xl font-bold text-sm">
+        Kaydet
+      </button>
+    </div>
+  </div>
+
+  <!-- Bildirim Toast Mesajı (alert() yerine) -->
+  <div id="toast-message" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full text-xs font-bold shadow-lg border" style="background-color: var(--accent-bg); color: var(--accent-text); border-color: var(--border-color);">
+    Mesaj
+  </div>
+
+  <script>
+    /**
+     * TAKİP - Saf Monokrom Zamanlayıcı ve Çalışma Analiz Uygulaması
+     * Özellikler:
+     * - 03:00 AM Gün Dönümü Kuralı (00:00 - 02:59 arası önceki güne yazılır)
+     * - Arka plan/sekme kapanmasına dayanıklı Timestamp motoru
+     * - Tek oturum kilidi (aktif oturum bitirilmeden alan değiştirilemez)
+     * - Gömülü siyah-beyaz saat ikonu & dinamik PWA Manifest (Ana Ekrana Ekle uyumlu)
+     */
+
+    // =========================================================================
+    // 1. DİNAMİK SİYAH-BEYAZ SAAT İKONU & PWA MANIFEST OLUŞTURUCU
+    // =========================================================================
+    function setupAppIconsAndManifest() {
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = 512;
+        canvas.height = 512;
+        const ctx = canvas.getContext('2d');
+
+        // Saf Beyaz Arka Plan (iOS ana ekran ikonu için köşeleri sistem yuvarlar)
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, 512, 512);
+
+        // Dış Siyah Saat Çerçevesi
+        ctx.strokeStyle = '#000000';
+        ctx.lineWidth = 28;
+        ctx.beginPath();
+        ctx.arc(256, 256, 175, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Saat Kadranı Ana Çizgileri (12, 3, 6, 9)
+        ctx.lineWidth = 16;
+        ctx.lineCap = 'round';
+        const ticks = [0, Math.PI / 2, Math.PI, (3 * Math.PI) / 2];
+        ticks.forEach(angle => {
+          const innerR = 132;
+          const outerR = 152;
+          ctx.beginPath();
+          ctx.moveTo(256 + Math.cos(angle) * innerR, 256 + Math.sin(angle) * innerR);
+          ctx.lineTo(256 + Math.cos(angle) * outerR, 256 + Math.sin(angle) * outerR);
+          ctx.stroke();
+        });
+
+        // Akrep ve Yelkovan (Minimalist Saat Gösterimi)
+        ctx.lineWidth = 24;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        // Yelkovan (12 yönü)
+        ctx.moveTo(256, 256);
+        ctx.lineTo(256, 145);
+        // Akrep (yaklaşık 2 yönü)
+        ctx.moveTo(256, 256);
+        ctx.lineTo(335, 295);
+        ctx.stroke();
+
+        // Merkez Nokta
+        ctx.fillStyle = '#000000';
+        ctx.beginPath();
+        ctx.arc(256, 256, 18, 0, Math.PI * 2);
+        ctx.fill();
+
+        const iconDataUrl = canvas.toDataURL('image/png');
+
+        // Favicon ve Apple Touch Icon ata
+        document.getElementById('dynamic-favicon').href = iconDataUrl;
+        document.getElementById('dynamic-apple-icon').href = iconDataUrl;
+
+        // Dinamik Web App Manifest
+        const manifest = {
+          name: 'Takip',
+          short_name: 'Takip',
+          description: 'Sade, siyah-beyaz çalışma zamanlayıcısı ve analiz uygulaması.',
+          start_url: window.location.href,
+          display: 'standalone',
+          background_color: '#ffffff',
+          theme_color: '#000000',
+          icons: [
+            {
+              src: iconDataUrl,
+              sizes: '512x512',
+              type: 'image/png',
+              purpose: 'any maskable'
+            }
+          ]
+        };
+
+        const stringManifest = JSON.stringify(manifest);
+        const blob = new Blob([stringManifest], { type: 'application/json' });
+        const manifestURL = URL.createObjectURL(blob);
+        document.getElementById('dynamic-manifest').setAttribute('href', manifestURL);
+      } catch (err) {
+        console.warn('İkon/Manifest oluşturulurken hata:', err);
+      }
+    }
+
+    // =========================================================================
+    // 2. UYGULAMA DURUMU (STATE) VE LOCALSTORAGE YÖNETİMİ
+    // =========================================================================
+    const STORAGE_KEYS = {
+      CATEGORIES: 'takip_categories_v1',
+      SESSIONS: 'takip_sessions_v1',
+      TIMER_STATE: 'takip_timer_state_v1',
+      SETTINGS: 'takip_settings_v1'
+    };
+
+    const DEFAULT_CATEGORIES = ['HMGS', 'İngilizce', 'Gitar', 'Yürüyüş', 'Okuma'];
+
+    let state = {
+      categories: [],
+      sessions: [],
+      timer: {
+        selectedCategory: null,
+        isRunning: false,
+        isPaused: false,
+        startTime: null,       // Son başlatılma timestamp'i (ms)
+        accumulatedMs: 0,      // Duraklatma öncesi biriken süre (ms)
+        sessionStartedAt: null // Oturumun ilk başladığı an (ms)
+      },
+      settings: {
+        theme: 'light',        // 'light' | 'dark'
+        soundEnabled: true,
+        dailyGoalMinutes: 240, // Varsayılan 4 saat
+        rolloverHour: 3        // Varsayılan 03:00 gün dönümü
+      },
+      ui: {
+        activeTab: 'timer',    // 'timer' | 'analytics'
+        filter: 'today',       // 'today' | 'week' | 'month' | 'all'
+        periodOffset: 0        // 0: mevcut dönem, -1: önceki dönem vb.
+      }
+    };
+
+    let timerIntervalId = null;
+
+    function loadState() {
+      try {
+        const savedCats = localStorage.getItem(STORAGE_KEYS.CATEGORIES);
+        state.categories = savedCats ? JSON.parse(savedCats) : [...DEFAULT_CATEGORIES];
+        if (!Array.isArray(state.categories) || state.categories.length === 0) {
+          state.categories = [...DEFAULT_CATEGORIES];
+        }
+
+        const savedSessions = localStorage.getItem(STORAGE_KEYS.SESSIONS);
+        state.sessions = savedSessions ? JSON.parse(savedSessions) : [];
+
+        const savedTimer = localStorage.getItem(STORAGE_KEYS.TIMER_STATE);
+        if (savedTimer) {
+          state.timer = { ...state.timer, ...JSON.parse(savedTimer) };
+        }
+
+        const savedSettings = localStorage.getItem(STORAGE_KEYS.SETTINGS);
+        if (savedSettings) {
+          state.settings = { ...state.settings, ...JSON.parse(savedSettings) };
+        }
+      } catch (e) {
+        console.error('Veri yükleme hatası:', e);
+      }
+    }
+
+    function saveCategories() {
+      localStorage.setItem(STORAGE_KEYS.CATEGORIES, JSON.stringify(state.categories));
+    }
+
+    function saveSessions() {
+      localStorage.setItem(STORAGE_KEYS.SESSIONS, JSON.stringify(state.sessions));
+    }
+
+    function saveTimerState() {
+      localStorage.setItem(STORAGE_KEYS.TIMER_STATE, JSON.stringify(state.timer));
+    }
+
+    function saveSettings() {
+      localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(state.settings));
+    }
+
+    // =========================================================================
+    // 3. AYARLANABİLİR GÜN DÖNÜMÜ KURALI VE TARİH YARDIMCILARI
+    // =========================================================================
+    function getRolloverHour() {
+      const h = Number(state.settings.rolloverHour);
+      return Number.isFinite(h) && h >= 0 && h <= 6 ? h : 3;
+    }
+
+    function formatRolloverLabel(hour = getRolloverHour()) {
+      return `${String(hour).padStart(2, '0')}:00`;
+    }
+
+    /**
+     * Verilen timestamp için ayarlanan gün dönümü kuralına göre etkin günü (YYYY-MM-DD) döndürür.
+     */
+    function getEffectiveDateString(timestampMs = Date.now()) {
+      const rolloverMs = getRolloverHour() * 60 * 60 * 1000;
+      const shifted = new Date(timestampMs - rolloverMs);
+      const year = shifted.getFullYear();
+      const month = String(shifted.getMonth() + 1).padStart(2, '0');
+      const day = String(shifted.getDate()).padStart(2, '0');
+      return `${year}-${month}-${day}`;
+    }
+
+    function parseLocalDate(dateStr) {
+      const [y, m, d] = dateStr.split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function formatDateToString(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function formatTurkishDate(dateStr) {
+      const dateObj = parseLocalDate(dateStr);
+      return dateObj.toLocaleDateString('tr-TR', {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+        weekday: 'short'
+      });
+    }
+
+    function formatDurationHMS(ms) {
+      const totalSeconds = Math.max(0, Math.floor(ms / 1000));
+      const hours = Math.floor(totalSeconds / 3600);
+      const minutes = Math.floor((totalSeconds % 3600) / 60);
+      const seconds = totalSeconds % 60;
+      return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+    }
+
+    function formatDurationShort(ms) {
+      const totalMinutes = Math.floor(ms / 60000);
+      const hours = Math.floor(totalMinutes / 60);
+      const minutes = totalMinutes % 60;
+      if (hours === 0 && minutes === 0 && ms > 0) {
+        return `${Math.floor(ms / 1000)}sn`;
+      }
+      return `${hours}s ${minutes}d`;
+    }
+
+    // =========================================================================
+    // 4. IPHONE KLAVYE DOKUNUŞ SESİ (WEB AUDIO API)
+    // =========================================================================
+    let sharedAudioCtx = null;
+
+    function playIosKeyTap() {
+      if (!state.settings.soundEnabled) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+
+        if (!sharedAudioCtx) {
+          sharedAudioCtx = new AudioCtx();
+        }
+        if (sharedAudioCtx.state === 'suspended') {
+          sharedAudioCtx.resume();
+        }
+
+        const ctx = sharedAudioCtx;
+        const now = ctx.currentTime;
+
+        // 1. Kısa (~11ms) filtrelenmiş mikro darbe (iPhone cam/haptik dokunuş hissi)
+        const duration = 0.011;
+        const bufferSize = Math.floor(ctx.sampleRate * duration);
+        const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+        const data = noiseBuffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          const env = Math.pow(1 - i / bufferSize, 2.4);
+          data[i] = (Math.random() * 2 - 1) * env;
+        }
+
+        const noise = ctx.createBufferSource();
+        noise.buffer = noiseBuffer;
+
+        const bandpass = ctx.createBiquadFilter();
+        bandpass.type = 'bandpass';
+        bandpass.frequency.setValueAtTime(1450, now);
+        bandpass.Q.setValueAtTime(1.8, now);
+
+        const noiseGain = ctx.createGain();
+        noiseGain.gain.setValueAtTime(0.45, now);
+        noiseGain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+        noise.connect(bandpass);
+        bandpass.connect(noiseGain);
+        noiseGain.connect(ctx.destination);
+        noise.start(now);
+
+        // 2. Çok kısa, tok orta-alt gövde vuruşu (iOS "tock" karakteri)
+        const osc = ctx.createOscillator();
+        const oscGain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(1180, now);
+        osc.frequency.exponentialRampToValueAtTime(340, now + 0.013);
+
+        oscGain.gain.setValueAtTime(0.16, now);
+        oscGain.gain.exponentialRampToValueAtTime(0.001, now + 0.013);
+
+        osc.connect(oscGain);
+        oscGain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.014);
+      } catch (e) {
+        // Ses engellenirse sessizce devam et
+      }
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast-message');
+      toast.textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(toast._timeout);
+      toast._timeout = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 2400);
+    }
+
+    // =========================================================================
+    // 5. ZAMANLAYICI MOTORU VE KİLİT MANTIĞI
+    // =========================================================================
+    function getElapsedMs() {
+      if (state.timer.isRunning && state.timer.startTime) {
+        return state.timer.accumulatedMs + (Date.now() - state.timer.startTime);
+      }
+      return state.timer.accumulatedMs;
+    }
+
+    function isSessionLocked() {
+      // Oturum başlatılmışsa (çalışıyor veya duraklatılmışsa) kilitlidir
+      return state.timer.isRunning || state.timer.isPaused || state.timer.accumulatedMs > 0;
+    }
+
+    function selectCategory(category) {
+      if (isSessionLocked()) {
+        showToast('Aktif oturumu bitirmeden alan değiştiremezsiniz.');
+        return;
+      }
+      state.timer.selectedCategory = category;
+      saveTimerState();
+      renderTimerUI();
+    }
+
+    function handleStartOrPause() {
+      if (!state.timer.selectedCategory) {
+        showToast('Lütfen önce bir çalışma alanı seçin.');
+        return;
+      }
+
+      if (!state.timer.isRunning) {
+        // Başlat veya Devam Et
+        const now = Date.now();
+        if (!state.timer.sessionStartedAt) {
+          state.timer.sessionStartedAt = now;
+        }
+        state.timer.startTime = now;
+        state.timer.isRunning = true;
+        state.timer.isPaused = false;
+        saveTimerState();
+        startTickLoop();
+      } else {
+        // Durdur (Pause)
+        const now = Date.now();
+        state.timer.accumulatedMs += (now - state.timer.startTime);
+        state.timer.startTime = null;
+        state.timer.isRunning = false;
+        state.timer.isPaused = true;
+        saveTimerState();
+        stopTickLoop();
+      }
+      renderTimerUI();
+    }
+
+    function startTickLoop() {
+      stopTickLoop();
+      timerIntervalId = setInterval(() => {
+        updateTimerDisplayOnly();
+      }, 250);
+    }
+
+    function stopTickLoop() {
+      if (timerIntervalId) {
+        clearInterval(timerIntervalId);
+        timerIntervalId = null;
+      }
+    }
+
+    function updateTimerDisplayOnly() {
+      const elapsed = getElapsedMs();
+      document.getElementById('timer-display').textContent = formatDurationHMS(elapsed);
+    }
+
+    function openFinishModal() {
+      if (!isSessionLocked()) return;
+
+      // Eğer çalışıyorsa önce süreyi sabitle (duraklat)
+      if (state.timer.isRunning) {
+        const now = Date.now();
+        state.timer.accumulatedMs += (now - state.timer.startTime);
+        state.timer.startTime = null;
+        state.timer.isRunning = false;
+        state.timer.isPaused = true;
+        saveTimerState();
+        stopTickLoop();
+        renderTimerUI();
+      }
+
+      const elapsed = getElapsedMs();
+      document.getElementById('finish-modal-category').textContent = state.timer.selectedCategory;
+      document.getElementById('finish-modal-duration').textContent = formatDurationHMS(elapsed);
+      document.getElementById('finish-modal-rollover-desc').textContent =
+        `Çalışma kaydınız ${formatRolloverLabel()} gün dönümü kuralına göre kaydedilecek.`;
+      document.getElementById('finish-note-input').value = '';
+      document.getElementById('modal-finish').classList.remove('hidden');
+    }
+
+    function confirmSaveSession() {
+      const elapsed = getElapsedMs();
+      const note = document.getElementById('finish-note-input').value.trim();
+      const referenceTime = state.timer.sessionStartedAt || Date.now();
+      const effectiveDate = getEffectiveDateString(referenceTime);
+
+      if (elapsed >= 1000) {
+        const newSession = {
+          id: 'sess_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          category: state.timer.selectedCategory,
+          durationMs: elapsed,
+          effectiveDate: effectiveDate,
+          createdAt: Date.now(),
+          note: note
+        };
+        state.sessions.unshift(newSession);
+        saveSessions();
+        showToast(`${state.timer.selectedCategory} kaydı eklendi.`);
+      } else {
+        showToast('1 saniyeden kısa oturum kaydedilmedi.');
+      }
+
+      resetTimerState();
+      document.getElementById('modal-finish').classList.add('hidden');
+      renderAll();
+    }
+
+    function discardSession() {
+      resetTimerState();
+      document.getElementById('modal-finish').classList.add('hidden');
+      showToast('Oturum iptal edildi.');
+      renderAll();
+    }
+
+    function resetTimerState() {
+      stopTickLoop();
+      state.timer = {
+        selectedCategory: state.timer.selectedCategory,
+        isRunning: false,
+        isPaused: false,
+        startTime: null,
+        accumulatedMs: 0,
+        sessionStartedAt: null
+      };
+      saveTimerState();
+    }
+
+    // =========================================================================
+    // 6. ANALİZ, SERİ (STREAK) VE FİLTRELEME HESAPLAMALARI
+    // =========================================================================
+    function calculateStreak() {
+      if (state.sessions.length === 0) return 0;
+
+      const uniqueDates = new Set(state.sessions.map(s => s.effectiveDate));
+      const todayStr = getEffectiveDateString(Date.now());
+      const yesterdayDate = parseLocalDate(todayStr);
+      yesterdayDate.setDate(yesterdayDate.getDate() - 1);
+      const yesterdayStr = formatDateToString(yesterdayDate);
+
+      // Seri bugün veya dün bir çalışma yapıldıysa devam ediyordur
+      let currentCheckDate = null;
+      if (uniqueDates.has(todayStr)) {
+        currentCheckDate = parseLocalDate(todayStr);
+      } else if (uniqueDates.has(yesterdayStr)) {
+        currentCheckDate = parseLocalDate(yesterdayStr);
+      } else {
+        return 0;
+      }
+
+      let streak = 0;
+      while (true) {
+        const checkStr = formatDateToString(currentCheckDate);
+        if (uniqueDates.has(checkStr)) {
+          streak++;
+          currentCheckDate.setDate(currentCheckDate.getDate() - 1);
+        } else {
+          break;
+        }
+      }
+      return streak;
+    }
+
+    function getFilteredRange() {
+      const todayStr = getEffectiveDateString(Date.now());
+      const baseDate = parseLocalDate(todayStr);
+      const filter = state.ui.filter;
+      const offset = state.ui.periodOffset;
+
+      if (filter === 'today') {
+        const target = new Date(baseDate);
+        target.setDate(target.getDate() + offset);
+        const targetStr = formatDateToString(target);
+        return {
+          startStr: targetStr,
+          endStr: targetStr,
+          label: offset === 0 ? 'Bugün' : (offset === -1 ? 'Dün' : formatTurkishDate(targetStr)),
+          sublabel: `${targetStr} (${formatRolloverLabel()} gün dönümü)`
+        };
+      }
+
+      if (filter === 'week') {
+        // Pazartesi başlangıçlı hafta hesabı
+        const dayOfWeek = baseDate.getDay(); // 0 Pazar, 1 Pzt...
+        const diffToMonday = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
+        const monday = new Date(baseDate);
+        monday.setDate(monday.getDate() + diffToMonday + (offset * 7));
+        const sunday = new Date(monday);
+        sunday.setDate(monday.getDate() + 6);
+
+        const startStr = formatDateToString(monday);
+        const endStr = formatDateToString(sunday);
+        const fmtStart = monday.toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' });
+        const fmtEnd = sunday.toLocaleDateString('tr-TR', { day: 'numeric', month: 'short', year: 'numeric' });
+
+        return {
+          startStr,
+          endStr,
+          label: offset === 0 ? 'Bu Hafta' : `${fmtStart} - ${fmtEnd}`,
+          sublabel: `${fmtStart} – ${fmtEnd}`
+        };
+      }
+
+      if (filter === 'month') {
+        const targetMonthDate = new Date(baseDate.getFullYear(), baseDate.getMonth() + offset, 1);
+        const firstDay = new Date(targetMonthDate.getFullYear(), targetMonthDate.getMonth(), 1);
+        const lastDay = new Date(targetMonthDate.getFullYear(), targetMonthDate.getMonth() + 1, 0);
+
+        const startStr = formatDateToString(firstDay);
+        const endStr = formatDateToString(lastDay);
+        const monthName = firstDay.toLocaleDateString('tr-TR', { month: 'long', year: 'numeric' });
+
+        return {
+          startStr,
+          endStr,
+          label: offset === 0 ? 'Bu Ay' : monthName,
+          sublabel: monthName
+        };
+      }
+
+      return {
+        startStr: '0000-01-01',
+        endStr: '9999-12-31',
+        label: 'Tüm Zamanlar',
+        sublabel: 'Kayıtlı tüm çalışmalar'
+      };
+    }
+
+    function getFilteredSessions() {
+      const range = getFilteredRange();
+      return state.sessions.filter(s => s.effectiveDate >= range.startStr && s.effectiveDate <= range.endStr);
+    }
+
+    // =========================================================================
+    // 7. ARAYÜZ GÜNCELLEME (RENDER FONKSİYONLARI)
+    // =========================================================================
+    function applyTheme() {
+      const isDark = state.settings.theme === 'dark';
+      document.documentElement.classList.toggle('dark', isDark);
+      document.getElementById('icon-sun').classList.toggle('hidden', !isDark);
+      document.getElementById('icon-moon').classList.toggle('hidden', isDark);
+      document.getElementById('meta-theme-color').setAttribute('content', isDark ? '#000000' : '#ffffff');
+    }
+
+    function applySoundIcon() {
+      const on = state.settings.soundEnabled;
+      document.getElementById('icon-sound-on').classList.toggle('hidden', !on);
+      document.getElementById('icon-sound-off').classList.toggle('hidden', on);
+    }
+
+    function renderTimerUI() {
+      const rolloverStr = formatRolloverLabel();
+      document.getElementById('header-rollover-label').textContent = rolloverStr;
+      document.getElementById('today-rollover-hint').textContent = `${rolloverStr}'a kadar bugüne sayılır`;
+
+      const todayStr = getEffectiveDateString(Date.now());
+      document.getElementById('effective-date-badge').textContent = `Etkin Gün: ${formatTurkishDate(todayStr)}`;
+
+      // Bugünün toplam süresi
+      const todayMs = state.sessions
+        .filter(s => s.effectiveDate === todayStr)
+        .reduce((acc, cur) => acc + cur.durationMs, 0);
+      document.getElementById('today-total-summary').textContent = formatDurationShort(todayMs);
+
+      // Seri
+      const streak = calculateStreak();
+      document.getElementById('streak-summary-timer').textContent = `${streak} Gün`;
+
+      // Kronometre ekranı
+      updateTimerDisplayOnly();
+
+      const locked = isSessionLocked();
+      const statusText = document.getElementById('status-text');
+      const statusDot = document.getElementById('status-dot');
+      const activeLabel = document.getElementById('active-category-label');
+      const lockNotice = document.getElementById('lock-notice');
+
+      const btnStartPause = document.getElementById('btn-start-pause');
+      const textStartPause = document.getElementById('text-start-pause');
+      const iconPlay = document.getElementById('icon-play');
+      const iconPause = document.getElementById('icon-pause');
+      const btnFinish = document.getElementById('btn-finish');
+
+      if (state.timer.isRunning) {
+        statusText.textContent = 'ÇALIŞILIYOR';
+        statusDot.classList.remove('opacity-40');
+        statusDot.classList.add('animate-ping');
+        activeLabel.textContent = `Aktif Alan: ${state.timer.selectedCategory}`;
+        lockNotice.classList.remove('hidden');
+
+        textStartPause.textContent = 'Durdur';
+        iconPlay.classList.add('hidden');
+        iconPause.classList.remove('hidden');
+        btnStartPause.disabled = false;
+        btnFinish.disabled = false;
+      } else if (state.timer.isPaused || state.timer.accumulatedMs > 0) {
+        statusText.textContent = 'DURAKLATILDI';
+        statusDot.classList.remove('animate-ping');
+        statusDot.classList.remove('opacity-40');
+        activeLabel.textContent = `Bekleyen Alan: ${state.timer.selectedCategory}`;
+        lockNotice.classList.remove('hidden');
+
+        textStartPause.textContent = 'Devam Et';
+        iconPlay.classList.remove('hidden');
+        iconPause.classList.add('hidden');
+        btnStartPause.disabled = false;
+        btnFinish.disabled = false;
+      } else {
+        statusText.textContent = 'HAZIR';
+        statusDot.classList.remove('animate-ping');
+        statusDot.classList.add('opacity-40');
+        activeLabel.textContent = state.timer.selectedCategory
+          ? `Seçili Alan: ${state.timer.selectedCategory}`
+          : 'Başlamak için aşağıdan bir alan seçin';
+        lockNotice.classList.add('hidden');
+
+        textStartPause.textContent = 'Başlat';
+        iconPlay.classList.remove('hidden');
+        iconPause.classList.add('hidden');
+        btnStartPause.disabled = !state.timer.selectedCategory;
+        btnFinish.disabled = true;
+      }
+
+      // Kategori Kartlarını Render Et
+      const grid = document.getElementById('category-grid');
+      grid.innerHTML = '';
+
+      state.categories.forEach(cat => {
+        const isSelected = state.timer.selectedCategory === cat;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.disabled = locked && !isSelected;
+
+        btn.className = `py-3 px-3 rounded-2xl text-sm font-bold text-center transition-all truncate ${
+          isSelected ? 'mono-btn-primary shadow-sm' : 'mono-btn'
+        }`;
+        btn.textContent = cat;
+        btn.addEventListener('click', () => selectCategory(cat));
+        grid.appendChild(btn);
+      });
+    }
+
+    function renderAnalyticsUI() {
+      // Filtre butonları aktiflik durumu
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        const isCurrent = btn.dataset.filter === state.ui.filter;
+        btn.className = `filter-btn py-2 px-2 rounded-xl text-xs font-bold ${
+          isCurrent ? 'mono-btn-primary' : 'mono-btn'
+        }`;
+      });
+
+      // Dönem Gezgini
+      const range = getFilteredRange();
+      document.getElementById('period-label').textContent = range.label;
+      document.getElementById('period-sublabel').textContent = range.sublabel;
+
+      const isAll = state.ui.filter === 'all';
+      document.getElementById('btn-prev-period').disabled = isAll;
+      document.getElementById('btn-next-period').disabled = isAll || state.ui.periodOffset >= 0;
+
+      // Filtrelenmiş oturumlar
+      const filteredSessions = getFilteredSessions();
+      const totalMs = filteredSessions.reduce((acc, s) => acc + s.durationMs, 0);
+
+      document.getElementById('stat-total-time').textContent = formatDurationShort(totalMs);
+      document.getElementById('stat-session-count').textContent = filteredSessions.length;
+      document.getElementById('stat-streak').textContent = `${calculateStreak()} Gün`;
+
+      // Günlük Hedef İlerleme Çubuğu (Her zaman bugünün ilerlemesini gösterir)
+      const todayStr = getEffectiveDateString(Date.now());
+      const todayMs = state.sessions
+        .filter(s => s.effectiveDate === todayStr)
+        .reduce((acc, cur) => acc + cur.durationMs, 0);
+      const goalMs = Math.max(1, state.settings.dailyGoalMinutes * 60 * 1000);
+      const goalPercent = Math.min(100, Math.round((todayMs / goalMs) * 100));
+
+      const goalH = Math.floor(state.settings.dailyGoalMinutes / 60);
+      const goalM = state.settings.dailyGoalMinutes % 60;
+      document.getElementById('goal-subtitle').textContent = `Hedef: ${goalH} saat ${String(goalM).padStart(2, '0')} dakika`;
+      document.getElementById('goal-progress-bar').style.width = `${goalPercent}%`;
+      document.getElementById('goal-current-text').textContent = `Bugün: ${formatDurationShort(todayMs)}`;
+      document.getElementById('goal-percent-text').textContent = `%${goalPercent}`;
+
+      // Kategori Dağılım Grafiği
+      const breakdownList = document.getElementById('category-breakdown-list');
+      breakdownList.innerHTML = '';
+
+      const totalsByCat = {};
+      state.categories.forEach(c => { totalsByCat[c] = 0; });
+      filteredSessions.forEach(s => {
+        totalsByCat[s.category] = (totalsByCat[s.category] || 0) + s.durationMs;
+      });
+
+      const sortedEntries = Object.entries(totalsByCat)
+        .filter(([_, ms]) => ms > 0 || state.categories.includes(_))
+        .sort((a, b) => b[1] - a[1]);
+
+      if (totalMs === 0) {
+        breakdownList.innerHTML = `<p class="text-xs opacity-60 text-center py-4">Bu zaman aralığında henüz çalışma kaydı yok.</p>`;
+      } else {
+        sortedEntries.forEach(([cat, ms], idx) => {
+          if (ms === 0) return;
+          const pct = Math.round((ms / totalMs) * 100);
+          const item = document.createElement('div');
+          // Monokrom kontrast için tek/çift sıralarda düz dolgu veya çizgili desen
+          const barStyle = idx % 2 === 0
+            ? 'background-color: var(--accent-bg);'
+            : 'background: var(--pattern-stripe); border-right: 1.5px solid var(--border-color);';
+
+          item.innerHTML = `
+            <div class="flex items-center justify-between text-xs font-bold mb-1">
+              <span>${escapeHtml(cat)}</span>
+              <span class="tabular-nums">${formatDurationShort(ms)} <span class="opacity-65">(%${pct})</span></span>
+            </div>
+            <div class="w-full h-3 rounded-full border overflow-hidden" style="border-color: var(--border-color); background-color: var(--bg-secondary);">
+              <div class="h-full transition-all duration-300" style="width: ${pct}%; ${barStyle}"></div>
+            </div>
+          `;
+          breakdownList.appendChild(item);
+        });
+      }
+
+      // Kronolojik Çalışma Kayıtları Listesi
+      const historyList = document.getElementById('session-history-list');
+      historyList.innerHTML = '';
+
+      const sortedSessions = [...filteredSessions].sort((a, b) => {
+        if (b.effectiveDate !== a.effectiveDate) {
+          return b.effectiveDate.localeCompare(a.effectiveDate);
+        }
+        return (b.createdAt || 0) - (a.createdAt || 0);
+      });
+
+      if (sortedSessions.length === 0) {
+        historyList.innerHTML = `<div class="mono-card-subtle rounded-2xl p-6 text-center text-xs opacity-65">Görüntülenecek kayıt bulunamadı.</div>`;
+      } else {
+        sortedSessions.forEach(sess => {
+          const card = document.createElement('div');
+          card.className = 'mono-card-subtle rounded-2xl p-3.5 flex items-start justify-between gap-3';
+          card.innerHTML = `
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="px-2 py-0.5 rounded-md text-[11px] font-extrabold border" style="border-color: var(--border-color); background-color: var(--bg-primary);">
+                  ${escapeHtml(sess.category)}
+                </span>
+                <span class="text-xs font-extrabold tabular-nums">${formatDurationShort(sess.durationMs)}</span>
+                <span class="text-[11px] opacity-60">${formatTurkishDate(sess.effectiveDate)}</span>
+              </div>
+              ${sess.note ? `<p class="text-xs mt-1.5 opacity-85 break-words">${escapeHtml(sess.note)}</p>` : ''}
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" data-edit-id="${sess.id}" class="mono-btn px-2 py-1 rounded-lg text-[11px] font-bold" title="Düzenle">
+                Düzenle
+              </button>
+              <button type="button" data-delete-id="${sess.id}" class="mono-btn px-2 py-1 rounded-lg text-[11px] font-bold" title="Sil">
+                Sil
+              </button>
+            </div>
+          `;
+          historyList.appendChild(card);
+        });
+
+        // Düzenle & Sil Dinleyicileri
+        historyList.querySelectorAll('[data-edit-id]').forEach(btn => {
+          btn.addEventListener('click', () => openManualModal(btn.dataset.editId));
+        });
+        historyList.querySelectorAll('[data-delete-id]').forEach(btn => {
+          btn.addEventListener('click', () => deleteSession(btn.dataset.deleteId));
+        });
+      }
+    }
+
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    function renderAll() {
+      applyTheme();
+      applySoundIcon();
+      renderTimerUI();
+      if (state.ui.activeTab === 'analytics') {
+        renderAnalyticsUI();
+      }
+    }
+
+    // =========================================================================
+    // 8. MANUEL KAYIT, KATEGORİ VE HEDEF YÖNETİMİ
+    // =========================================================================
+    function openManualModal(editId = null) {
+      const modal = document.getElementById('modal-manual');
+      const title = document.getElementById('manual-modal-title');
+      const selectCat = document.getElementById('manual-category');
+      const dateInput = document.getElementById('manual-date');
+      const hoursInput = document.getElementById('manual-hours');
+      const minutesInput = document.getElementById('manual-minutes');
+      const noteInput = document.getElementById('manual-note');
+      const editIdInput = document.getElementById('manual-edit-id');
+
+      selectCat.innerHTML = state.categories
+        .map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`)
+        .join('');
+
+      if (editId) {
+        const existing = state.sessions.find(s => s.id === editId);
+        if (!existing) return;
+        title.textContent = 'Kaydı Düzenle';
+        editIdInput.value = existing.id;
+        if (!state.categories.includes(existing.category)) {
+          selectCat.innerHTML += `<option value="${escapeHtml(existing.category)}">${escapeHtml(existing.category)}</option>`;
+        }
+        selectCat.value = existing.category;
+        dateInput.value = existing.effectiveDate;
+        const totalMins = Math.floor(existing.durationMs / 60000);
+        hoursInput.value = Math.floor(totalMins / 60);
+        minutesInput.value = totalMins % 60;
+        noteInput.value = existing.note || '';
+      } else {
+        title.textContent = 'Manuel Kayıt Ekle';
+        editIdInput.value = '';
+        selectCat.value = state.timer.selectedCategory || state.categories[0];
+        dateInput.value = getEffectiveDateString(Date.now());
+        hoursInput.value = 1;
+        minutesInput.value = 0;
+        noteInput.value = '';
+      }
+
+      modal.classList.remove('hidden');
+    }
+
+    function saveManualEntry() {
+      const editId = document.getElementById('manual-edit-id').value;
+      const category = document.getElementById('manual-category').value;
+      const effectiveDate = document.getElementById('manual-date').value;
+      const hours = Math.max(0, parseInt(document.getElementById('manual-hours').value, 10) || 0);
+      const minutes = Math.max(0, Math.min(59, parseInt(document.getElementById('manual-minutes').value, 10) || 0));
+      const note = document.getElementById('manual-note').value.trim();
+
+      const durationMs = ((hours * 60) + minutes) * 60 * 1000;
+      if (!effectiveDate) {
+        showToast('Lütfen geçerli bir tarih seçin.');
+        return;
+      }
+      if (durationMs <= 0) {
+        showToast('Süre en az 1 dakika olmalıdır.');
+        return;
+      }
+
+      if (editId) {
+        const idx = state.sessions.findIndex(s => s.id === editId);
+        if (idx !== -1) {
+          state.sessions[idx] = {
+            ...state.sessions[idx],
+            category,
+            effectiveDate,
+            durationMs,
+            note
+          };
+          showToast('Kayıt güncellendi.');
+        }
+      } else {
+        state.sessions.unshift({
+          id: 'sess_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          category,
+          durationMs,
+          effectiveDate,
+          createdAt: Date.now(),
+          note
+        });
+        showToast('Manuel kayıt eklendi.');
+      }
+
+      saveSessions();
+      document.getElementById('modal-manual').classList.add('hidden');
+      renderAll();
+    }
+
+    function deleteSession(id) {
+      state.sessions = state.sessions.filter(s => s.id !== id);
+      saveSessions();
+      showToast('Kayıt silindi.');
+      renderAll();
+    }
+
+    function openCategoryModal() {
+      if (isSessionLocked()) {
+        showToast('Aktif oturum varken alan düzenlenemez.');
+        return;
+      }
+      document.getElementById('new-category-input').value = '';
+      renderManageCategoriesList();
+      document.getElementById('modal-category').classList.remove('hidden');
+    }
+
+    function renderManageCategoriesList() {
+      const list = document.getElementById('manage-categories-list');
+      list.innerHTML = '';
+
+      state.categories.forEach(cat => {
+        const isDefault = DEFAULT_CATEGORIES.includes(cat);
+        const row = document.createElement('div');
+        row.className = 'mono-card-subtle rounded-xl px-3 py-2 flex items-center justify-between';
+        row.innerHTML = `
+          <span class="text-sm font-bold">${escapeHtml(cat)}</span>
+          ${isDefault
+            ? '<span class="text-[10px] opacity-55 font-semibold">Varsayılan</span>'
+            : `<button type="button" data-remove-cat="${escapeHtml(cat)}" class="mono-btn px-2 py-0.5 rounded-lg text-[11px] font-bold">Sil</button>`
+          }
+        `;
+        list.appendChild(row);
+      });
+
+      list.querySelectorAll('[data-remove-cat]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = btn.dataset.removeCat;
+          state.categories = state.categories.filter(c => c !== target);
+          if (state.timer.selectedCategory === target) {
+            state.timer.selectedCategory = state.categories[0] || null;
+            saveTimerState();
+          }
+          saveCategories();
+          renderManageCategoriesList();
+          renderTimerUI();
+          showToast(`"${target}" alanı silindi.`);
+        });
+      });
+    }
+
+    function addNewCategory() {
+      const input = document.getElementById('new-category-input');
+      const name = input.value.trim();
+      if (!name) return;
+
+      if (state.categories.some(c => c.toLowerCase() === name.toLowerCase())) {
+        showToast('Bu çalışma alanı zaten mevcut.');
+        return;
+      }
+
+      state.categories.push(name);
+      saveCategories();
+      input.value = '';
+      renderManageCategoriesList();
+      renderTimerUI();
+      showToast(`"${name}" alanı eklendi.`);
+    }
+
+    let tempSelectedRolloverHour = 3;
+
+    function openRolloverModal() {
+      tempSelectedRolloverHour = getRolloverHour();
+      renderRolloverOptions();
+      document.getElementById('modal-rollover').classList.remove('hidden');
+    }
+
+    function renderRolloverOptions() {
+      const grid = document.getElementById('rollover-options-grid');
+      grid.innerHTML = '';
+      for (let h = 0; h <= 6; h++) {
+        const isSelected = tempSelectedRolloverHour === h;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `py-2.5 px-2 rounded-xl text-xs font-bold tabular-nums ${
+          isSelected ? 'mono-btn-primary' : 'mono-btn'
+        }`;
+        btn.textContent = formatRolloverLabel(h);
+        btn.addEventListener('click', () => {
+          tempSelectedRolloverHour = h;
+          renderRolloverOptions();
+        });
+        grid.appendChild(btn);
+      }
+    }
+
+    function saveRolloverSetting() {
+      state.settings.rolloverHour = tempSelectedRolloverHour;
+      saveSettings();
+      document.getElementById('modal-rollover').classList.add('hidden');
+      renderAll();
+      showToast(`Gün dönümü ${formatRolloverLabel()} olarak ayarlandı.`);
+    }
+
+    // =========================================================================
+    // 9. OLAY DİNLEYİCİLERİ VE BAŞLATMA
+    // =========================================================================
+    function switchTab(tabName) {
+      state.ui.activeTab = tabName;
+      const tabTimer = document.getElementById('tab-timer');
+      const tabAnalytics = document.getElementById('tab-analytics');
+      const viewTimer = document.getElementById('view-timer');
+      const viewAnalytics = document.getElementById('view-analytics');
+
+      if (tabName === 'timer') {
+        tabTimer.className = 'py-2.5 px-3 rounded-xl text-sm font-bold transition-all mono-btn-primary';
+        tabAnalytics.className = 'py-2.5 px-3 rounded-xl text-sm font-bold transition-all opacity-75 hover:opacity-100';
+        viewTimer.classList.remove('hidden');
+        viewAnalytics.classList.add('hidden');
+        renderTimerUI();
+      } else {
+        tabAnalytics.className = 'py-2.5 px-3 rounded-xl text-sm font-bold transition-all mono-btn-primary';
+        tabTimer.className = 'py-2.5 px-3 rounded-xl text-sm font-bold transition-all opacity-75 hover:opacity-100';
+        viewAnalytics.classList.remove('hidden');
+        viewTimer.classList.add('hidden');
+        renderAnalyticsUI();
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      setupAppIconsAndManifest();
+      loadState();
+
+      // Eğer sayfa kapandığında sayaç çalışıyorduysa kaldığı yerden tik döngüsünü başlat
+      if (state.timer.isRunning && state.timer.startTime) {
+        startTickLoop();
+      }
+
+      renderAll();
+
+      // Sekme geçişleri
+      document.getElementById('tab-timer').addEventListener('click', () => switchTab('timer'));
+      document.getElementById('tab-analytics').addEventListener('click', () => switchTab('analytics'));
+
+      // Tema & Ses geçişleri
+      document.getElementById('btn-toggle-theme').addEventListener('click', () => {
+        state.settings.theme = state.settings.theme === 'light' ? 'dark' : 'light';
+        saveSettings();
+        applyTheme();
+      });
+
+      document.getElementById('btn-toggle-sound').addEventListener('click', () => {
+        state.settings.soundEnabled = !state.settings.soundEnabled;
+        saveSettings();
+        applySoundIcon();
+        if (state.settings.soundEnabled) playIosKeyTap();
+      });
+
+      // Gün Dönümü Saati Modalı
+      document.getElementById('btn-open-rollover-modal').addEventListener('click', openRolloverModal);
+      document.getElementById('btn-close-rollover-modal').addEventListener('click', () => {
+        document.getElementById('modal-rollover').classList.add('hidden');
+      });
+      document.getElementById('btn-save-rollover').addEventListener('click', saveRolloverSetting);
+
+      // Tüm etkileşimli butonlara iPhone dokunuş sesi (ses aç/kapa butonu kendi mantığıyla çalar)
+      document.addEventListener('click', (e) => {
+        const btn = e.target.closest('button');
+        if (!btn || btn.disabled) return;
+        if (btn.id === 'btn-toggle-sound') return;
+        playIosKeyTap();
+      }, true);
+
+      // Ana Kronometre Kontrolleri
+      document.getElementById('btn-start-pause').addEventListener('click', handleStartOrPause);
+      document.getElementById('btn-finish').addEventListener('click', openFinishModal);
+
+      // Bitirme Modalı Butonları
+      document.getElementById('btn-confirm-save-session').addEventListener('click', confirmSaveSession);
+      document.getElementById('btn-cancel-finish').addEventListener('click', () => {
+        document.getElementById('modal-finish').classList.add('hidden');
+      });
+      document.getElementById('btn-discard-session').addEventListener('click', discardSession);
+
+      // Analiz Filtreleri ve Dönem Gezgini
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.ui.filter = btn.dataset.filter;
+          state.ui.periodOffset = 0;
+          renderAnalyticsUI();
+        });
+      });
+
+      document.getElementById('btn-prev-period').addEventListener('click', () => {
+        state.ui.periodOffset -= 1;
+        renderAnalyticsUI();
+      });
+
+      document.getElementById('btn-next-period').addEventListener('click', () => {
+        if (state.ui.periodOffset < 0) {
+          state.ui.periodOffset += 1;
+          renderAnalyticsUI();
+        }
+      });
+
+      // Manuel Kayıt Modalı
+      document.getElementById('btn-open-manual-modal').addEventListener('click', () => openManualModal(null));
+      document.getElementById('btn-close-manual-modal').addEventListener('click', () => {
+        document.getElementById('modal-manual').classList.add('hidden');
+      });
+      document.getElementById('btn-save-manual').addEventListener('click', saveManualEntry);
+
+      // Kategori Yönetimi Modalı
+      document.getElementById('btn-open-add-category').addEventListener('click', openCategoryModal);
+      document.getElementById('btn-close-category-modal').addEventListener('click', () => {
+        document.getElementById('modal-category').classList.add('hidden');
+      });
+      document.getElementById('btn-add-category').addEventListener('click', addNewCategory);
+      document.getElementById('new-category-input').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') addNewCategory();
+      });
+
+      // Hedef Belirleme Modalı
+      document.getElementById('btn-edit-goal').addEventListener('click', () => {
+        const h = Math.floor(state.settings.dailyGoalMinutes / 60);
+        const m = state.settings.dailyGoalMinutes % 60;
+        document.getElementById('goal-hours-input').value = h;
+        document.getElementById('goal-minutes-input').value = m;
+        document.getElementById('modal-goal').classList.remove('hidden');
+      });
+      document.getElementById('btn-close-goal-modal').addEventListener('click', () => {
+        document.getElementById('modal-goal').classList.add('hidden');
+      });
+      document.getElementById('btn-save-goal').addEventListener('click', () => {
+        const h = Math.max(0, parseInt(document.getElementById('goal-hours-input').value, 10) || 0);
+        const m = Math.max(0, Math.min(59, parseInt(document.getElementById('goal-minutes-input').value, 10) || 0));
+        const total = (h * 60) + m;
+        if (total <= 0) {
+          showToast('Günlük hedef en az 1 dakika olmalıdır.');
+          return;
+        }
+        state.settings.dailyGoalMinutes = total;
+        saveSettings();
+        document.getElementById('modal-goal').classList.add('hidden');
+        renderAnalyticsUI();
+        showToast('Günlük hedef güncellendi.');
+      });
+
+      // Sekme tekrar görünür olduğunda (telefon ekranı açıldığında) sayacı anında senkronize et
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) {
+          renderTimerUI();
+        }
+      });
+    });
+  </script>
+</body>
+</html>
